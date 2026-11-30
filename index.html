@@ -936,6 +936,9 @@
         const URL_PLATE_3 = '/src/assets/images/plate_3.png';
         const URL_PLATE_4 = '/src/assets/images/plate_4.png';
         const URL_PLATE_5 = '/src/assets/images/plate_5.png';
+        const URL_PLATE_6 = '/src/assets/images/plate_6.png';
+        const URL_PLATE_7 = '/src/assets/images/plate_7.png';
+        const URL_PLATE_8 = '/src/assets/images/plate_8.png';
         const URL_PROPS_SHEET = '/src/assets/images/props_sheet.png';
         const URL_RING = '/src/assets/images/ring.png';
 
@@ -989,7 +992,34 @@
             ink: '#3D1210',
             plate: URL_PLATE_5,
           },
+          {
+            name: 'IGA PENYET /<br>SAMBAL KOREK',
+            label: 'Iga Penyet Sambal Korek',
+            price: 39000,
+            bg: '#C5D1DC',
+            ink: '#1C2B3A',
+            plate: URL_PLATE_6,
+          },
+          {
+            name: 'EMPAL PENYET /<br>SAMBAL BAJAK',
+            label: 'Empal Penyet Sambal Bajak',
+            price: 36000,
+            bg: '#E2C2E6',
+            ink: '#3A1742',
+            plate: URL_PLATE_7,
+          },
+          {
+            name: 'UDANG PENYET /<br>SAMBAL TOMAT',
+            label: 'Udang Penyet Sambal Tomat',
+            price: 32000,
+            bg: '#9ED2C6',
+            ink: '#0F3832',
+            plate: URL_PLATE_8,
+          },
         ];
+
+        const COUNT = FLAVOURS.length;
+        const STEP_DEG = 360 / COUNT;
 
         const PROP_BOXES = {
           cobek: [45, 57, 318, 307],
@@ -1043,8 +1073,8 @@
         let orderPlacedName = '';
         const cart = new Map();
 
-        function mod5(n) {
-          return ((n % 5) + 5) % 5;
+        function modCount(n) {
+          return ((n % COUNT) + COUNT) % COUNT;
         }
 
         function hexToRgb(hex) {
@@ -1151,7 +1181,7 @@
             stageH = 900;
             R = 430;
             big = 470;
-            small = 292;
+            small = 250;
             plateY = 418;
           } else {
             u = Math.min(W / 390, H / 760);
@@ -1159,7 +1189,7 @@
             stageH = H / u;
             R = 222;
             big = 262;
-            small = 158;
+            small = 140;
 
             const stackH = big + 22 + 138 + 20 + 50;
             const top = 82;
@@ -1254,8 +1284,8 @@
           const { u, cx, cy, R, big, small, D, plateSize, shadowSize } = layoutMetrics;
 
           const floorP = Math.floor(p);
-          const baseIdx = mod5(floorP);
-          const nextIdx = mod5(floorP + 1);
+          const baseIdx = modCount(floorP);
+          const nextIdx = modCount(floorP + 1);
           const t = p - floorP;
 
           const bgColor = lerpColor(FLAVOUR_RGB[baseIdx].bg, FLAVOUR_RGB[nextIdx].bg, t);
@@ -1280,20 +1310,22 @@
             flavourEl.style.transform = `translate3d(0, ${2 * (1 - t) * 8 * u}px, 0)`;
           }
 
-          ringEl.style.transform = `translate3d(${(cx - D / 2) * u}px, ${(cy - D / 2) * u}px, 0) rotate(${p * 72}deg)`;
+          ringEl.style.transform = `translate3d(${(cx - D / 2) * u}px, ${(cy - D / 2) * u}px, 0) rotate(${p * STEP_DEG}deg)`;
 
-          for (let i = 0; i < 5; i++) {
-            let diff = mod5(i - p);
-            if (diff >= 2.5) diff -= 5;
+          for (let i = 0; i < COUNT; i++) {
+            let diff = modCount(i - p);
+            if (diff >= COUNT / 2) diff -= COUNT;
 
-            const angle = ((90 - diff * 72) * Math.PI) / 180;
+            const angle = ((90 - diff * STEP_DEG) * Math.PI) / 180;
             const x = cx + R * Math.cos(angle);
             const y = cy + R * Math.sin(angle);
             const ad = Math.abs(diff);
             const scale =
-              ad <= 1 ? 1 + (small / big - 1) * ad : small / big - (ad - 1) * 0.08;
-            const rotation = (p - i) * 72;
-            const z = 4 + Math.round(100 - ad * 20);
+              ad <= 1
+                ? 1 + (small / big - 1) * ad
+                : Math.max(0.32, small / big - (ad - 1) * 0.06);
+            const rotation = (p - i) * STEP_DEG;
+            const z = 4 + Math.round(100 - ad * 18);
 
             const plate = plateEls[i];
             plate.style.zIndex = `${z}`;
@@ -1328,10 +1360,10 @@
         }
 
         function rotateToPlate(targetIdx) {
-          const curMod = mod5(currentP);
+          const curMod = modCount(currentP);
           let delta = targetIdx - curMod;
-          if (delta > 2.5) delta -= 5;
-          if (delta < -2.5) delta += 5;
+          if (delta > COUNT / 2) delta -= COUNT;
+          if (delta < -COUNT / 2) delta += COUNT;
           if (Math.abs(delta) < 0.01) return;
           const duration = Math.max(TURN, Math.round(Math.abs(delta) * TURN * 0.85));
           startTween(currentP + delta, reducedMotion ? 1 : duration);
@@ -1353,7 +1385,7 @@
           updatePlayButtonUI();
           if (isPlaying) {
             if (!tween) {
-              step = mod5(Math.round(currentP));
+              step = modCount(Math.round(currentP));
               currentP = step;
               phaseStart = performance.now() - HOLD; // Start rotating immediately when user clicks Play
             }
@@ -1373,7 +1405,7 @@
             if (prog < 1) {
               rafId = requestAnimationFrame(tick);
             } else {
-              step = mod5(Math.round(tween.to));
+              step = modCount(Math.round(tween.to));
               currentP = step;
               tween = null;
               renderFrame(currentP);
@@ -1399,7 +1431,7 @@
           } else if (e < HOLD + TURN) {
             currentP = step + easeInOut((e - HOLD) / TURN);
           } else {
-            step = (step + 1) % 5;
+            step = (step + 1) % COUNT;
             phaseStart += HOLD + TURN;
             currentP = step;
           }
@@ -1520,7 +1552,7 @@
         });
 
         buyBtn.addEventListener('click', () => {
-          const activeIdx = mod5(Math.round(currentP));
+          const activeIdx = modCount(Math.round(currentP));
           orderPlacedName = '';
           cart.set(activeIdx, (cart.get(activeIdx) || 0) + 1);
           renderCart();
