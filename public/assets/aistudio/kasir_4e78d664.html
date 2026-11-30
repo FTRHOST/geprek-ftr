@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kasir</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header class="hero">
+      <div class="wrap hero-in">
+        <a class="tautan" href="index.html">Halaman Pemesanan</a>
+        <h1 id="namaUsaha">Kedai Kopi Senja</h1>
+        <p>Kasir, pesanan masuk otomatis (realtime)</p>
+      </div>
+    </header>
+
+    <div class="wrap">
+      <h2>Pesanan Masuk <span class="badge-count" id="jml">0</span></h2>
+      <div id="daftar"><p class="kosong">Belum ada pesanan.</p></div>
+    </div>
+
+    <footer id="footer">Kedai Kopi Senja &middot; Kasir</footer>
+
+    <script type="module">
+      /* ---- pengaturan dari config.js ---- */
+      import { NAMA_USAHA, firebaseConfig } from "./config.js";
+
+      /* ---- Firebase ---- */
+      import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+      import {
+        getFirestore,
+        collection,
+        onSnapshot,
+        query,
+        orderBy,
+        doc,
+        updateDoc,
+      } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+      const app = initializeApp(firebaseConfig);
+      const db = getFirestore(app);
+      const koleksi = collection(db, "pesanan");
+
+      document.getElementById("namaUsaha").textContent = NAMA_USAHA;
+      document.getElementById("footer").textContent = NAMA_USAHA + " · Kasir";
+      document.title = NAMA_USAHA + " - Kasir";
+
+      const rupiah = (n) => "Rp" + (n || 0).toLocaleString("id-ID");
+      const box = document.getElementById("daftar");
+      const jml = document.getElementById("jml");
+
+      /* tombol Selesai -> ubah status di Firebase */
+      box.addEventListener("click", async (e) => {
+        const b = e.target.closest("button[data-id]");
+        if (!b) return;
+        await updateDoc(doc(db, "pesanan", b.dataset.id), {
+          status: "selesai",
+        });
+      });
+
+      const jamFormat = (t) => {
+        if (!t || !t.toDate) return "";
+        return t
+          .toDate()
+          .toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
+      };
+
+      /* ---- tampil realtime ---- */
+      const q = query(koleksi, orderBy("waktu", "desc"));
+      onSnapshot(q, (snap) => {
+        if (snap.empty) {
+          box.innerHTML = '<p class="kosong">Belum ada pesanan.</p>';
+          jml.textContent = "0";
+          return;
+        }
+        let belum = 0;
+        box.innerHTML = "";
+        snap.forEach((d) => {
+          const o = d.data();
+          const selesai = o.status === "selesai";
+          if (!selesai) belum++;
+          const items = Array.isArray(o.items) ? o.items : [];
+          const baris = items
+            .map(
+              (it) =>
+                `<li><span>${it.menu} <small>x${it.jumlah}</small></span><span>${rupiah(it.subtotal)}</span></li>`,
+            )
+            .join("");
+          box.innerHTML += `
+      <div class="pesanan ${selesai ? "selesai" : ""}">
+        <div class="atas">
+          <div>
+            <div class="pemesan">${o.nama_pemesan || "-"}</div>
+            <div class="waktu">${jamFormat(o.waktu)}${selesai ? " · selesai" : ""}</div>
+          </div>
+          ${selesai ? "" : `<button class="btn-selesai" data-id="${d.id}">Selesai</button>`}
+        </div>
+        <ul>${baris}</ul>
+        <div class="total-row"><span>Total</span><b>${rupiah(o.total)}</b></div>
+      </div>`;
+        });
+        jml.textContent = belum;
+      });
+    </script>
+  </body>
+</html>

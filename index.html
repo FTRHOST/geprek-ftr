@@ -1,0 +1,1615 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Geprek FTR — Ayam Geprek &amp; Penyetan Modern</title>
+    <meta
+      name="description"
+      content="Hero carousel meja putar kayu jati interaktif untuk warung modern Geprek FTR."
+    />
+    <meta property="og:title" content="Geprek FTR — Ayam Geprek &amp; Penyetan Modern" />
+    <meta
+      property="og:description"
+      content="Hero carousel meja putar kayu jati interaktif untuk warung modern Geprek FTR."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Archivo:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --u: 1px;
+        --hs: 760;
+        --copy-top: 410;
+        --title-top: 568;
+        --bg: #f6c07a;
+        --ink: #4a2108;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: var(--bg);
+        font-family: "Archivo", system-ui, sans-serif;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+      }
+
+      .hero {
+        position: fixed;
+        inset: 0;
+        overflow: hidden;
+        opacity: 0;
+        transition: opacity 0.6s ease;
+      }
+
+      .hero.ready {
+        opacity: 1;
+      }
+
+      .waves {
+        position: absolute;
+        inset: 0;
+        opacity: 0.5;
+        pointer-events: none;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='28' viewBox='0 0 120 28'%3E%3Cpath d='M0 14 C 15 4, 30 4, 45 14 S 75 24, 90 14 S 112 6, 120 14' fill='none' stroke='rgba(60,25,10,0.16)' stroke-width='1.1'/%3E%3C/svg%3E");
+        background-repeat: repeat;
+        background-size: calc(120 * var(--u)) calc(28 * var(--u));
+      }
+
+      .stage {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: calc(1440 * var(--u));
+        height: calc(900 * var(--u));
+        transform: translate(-50%, -50%);
+      }
+
+      body.portrait .stage {
+        width: calc(390 * var(--u));
+        height: calc(var(--hs) * var(--u));
+      }
+
+      .ring-shadow,
+      .ring {
+        position: absolute;
+        left: 0;
+        top: 0;
+        border-radius: 50%;
+        pointer-events: none;
+        transform-origin: center center;
+        will-change: transform;
+      }
+
+      .ring-shadow {
+        z-index: 1;
+      }
+
+      .ring {
+        z-index: 2;
+        background-repeat: no-repeat;
+      }
+
+      .title {
+        position: absolute;
+        left: calc(190 * var(--u));
+        top: calc(632 * var(--u));
+        z-index: 3;
+        margin: 0;
+        font-family: "Dela Gothic One", sans-serif;
+        font-weight: 400;
+        line-height: 1;
+        letter-spacing: -0.01em;
+        white-space: nowrap;
+        color: var(--ink);
+        user-select: none;
+      }
+
+      body.portrait .title {
+        left: 50%;
+        top: calc(var(--title-top) * var(--u));
+        transform: translateX(-50%);
+      }
+
+      .plate-shadow {
+        position: absolute;
+        left: 0;
+        top: 0;
+        border-radius: 50%;
+        pointer-events: none;
+        transform-origin: center center;
+        will-change: transform;
+        background: radial-gradient(
+          circle,
+          rgba(45, 20, 8, 0.3) 0%,
+          rgba(45, 20, 8, 0.14) 48%,
+          transparent 70%
+        );
+      }
+
+      .plate {
+        position: absolute;
+        left: 0;
+        top: 0;
+        display: block;
+        pointer-events: auto;
+        cursor: pointer;
+        transform-origin: center center;
+        will-change: transform;
+        user-select: none;
+        -webkit-user-drag: none;
+      }
+
+      .plate:focus-visible {
+        outline: calc(2 * var(--u)) solid var(--ink);
+        outline-offset: calc(4 * var(--u));
+        border-radius: 50%;
+      }
+
+      .prop {
+        position: absolute;
+        left: 0;
+        top: 0;
+        z-index: 5;
+        background-repeat: no-repeat;
+        pointer-events: none;
+        transform-origin: center center;
+        filter: drop-shadow(0 calc(6 * var(--u)) calc(8 * var(--u)) rgba(45, 20, 8, 0.22));
+      }
+
+      .eyebrow {
+        position: absolute;
+        left: calc(158 * var(--u));
+        top: calc(455 * var(--u));
+        z-index: 12;
+        display: flex;
+        align-items: center;
+        gap: calc(18 * var(--u));
+        font-family: "Archivo", system-ui, sans-serif;
+        font-weight: 600;
+        font-size: max(9px, calc(15 * var(--u)));
+        line-height: 1;
+        letter-spacing: 0.42em;
+        color: var(--ink);
+        white-space: nowrap;
+        user-select: none;
+      }
+
+      .eyebrow::before,
+      .eyebrow::after {
+        content: "";
+        width: calc(64 * var(--u));
+        height: calc(1.5 * var(--u));
+        background: currentColor;
+        flex-shrink: 0;
+      }
+
+      .eyebrow::after {
+        margin-left: calc(-6 * var(--u));
+      }
+
+      body.portrait .eyebrow {
+        left: 50%;
+        top: calc(var(--copy-top) * var(--u));
+        transform: translateX(-50%);
+        font-size: max(9px, calc(12 * var(--u)));
+        gap: calc(12 * var(--u));
+      }
+
+      body.portrait .eyebrow::before,
+      body.portrait .eyebrow::after {
+        width: calc(40 * var(--u));
+      }
+
+      .flavour {
+        position: absolute;
+        left: calc(190 * var(--u));
+        top: calc(497 * var(--u));
+        z-index: 12;
+        margin: 0;
+        font-family: "Archivo", system-ui, sans-serif;
+        font-weight: 700;
+        font-size: max(11px, calc(21 * var(--u)));
+        line-height: 1.28;
+        letter-spacing: 0.2em;
+        color: var(--ink);
+        will-change: transform, opacity;
+      }
+
+      body.portrait .flavour {
+        left: 0;
+        right: 0;
+        top: calc((var(--copy-top) + 30) * var(--u));
+        text-align: center;
+        font-size: max(11px, calc(17 * var(--u)));
+      }
+
+      .cta-row {
+        position: absolute;
+        left: calc(190 * var(--u));
+        top: calc(572 * var(--u));
+        z-index: 12;
+        display: flex;
+        align-items: center;
+        gap: calc(12 * var(--u));
+      }
+
+      body.portrait .cta-row {
+        left: 50%;
+        top: calc((var(--copy-top) + 92) * var(--u));
+        transform: translateX(-50%);
+        gap: calc(10 * var(--u));
+      }
+
+      .buy {
+        width: calc(156 * var(--u));
+        height: calc(50 * var(--u));
+        padding: 0;
+        border: calc(2 * var(--u)) solid var(--ink);
+        border-radius: calc(8 * var(--u));
+        background: transparent;
+        font-family: "Archivo", system-ui, sans-serif;
+        font-weight: 600;
+        font-size: max(9px, calc(14 * var(--u)));
+        letter-spacing: 0.2em;
+        color: var(--ink);
+        cursor: pointer;
+        display: grid;
+        place-items: center;
+        transition: background 0.25s ease, color 0.25s ease;
+      }
+
+      .buy:hover,
+      .buy:focus-visible {
+        background: var(--ink);
+        color: var(--bg);
+        outline: none;
+      }
+
+      body.portrait .buy {
+        width: calc(136 * var(--u));
+        height: calc(46 * var(--u));
+        font-size: max(9px, calc(13 * var(--u)));
+      }
+
+      .play-btn {
+        width: calc(50 * var(--u));
+        height: calc(50 * var(--u));
+        padding: 0;
+        border: calc(2 * var(--u)) solid var(--ink);
+        border-radius: calc(8 * var(--u));
+        background: transparent;
+        color: var(--ink);
+        cursor: pointer;
+        display: grid;
+        place-items: center;
+        flex-shrink: 0;
+        transition: background 0.25s ease, color 0.25s ease;
+      }
+
+      .play-btn svg {
+        width: calc(18 * var(--u));
+        height: calc(18 * var(--u));
+        fill: currentColor;
+      }
+
+      .play-btn[aria-pressed="true"],
+      .play-btn:hover,
+      .play-btn:focus-visible {
+        background: var(--ink);
+        color: var(--bg);
+        outline: none;
+      }
+
+      body.portrait .play-btn {
+        width: calc(46 * var(--u));
+        height: calc(46 * var(--u));
+      }
+
+      body.portrait .play-btn svg {
+        width: calc(16 * var(--u));
+        height: calc(16 * var(--u));
+      }
+
+      .carousel-arrow {
+        position: absolute;
+        top: calc(395 * var(--u));
+        width: calc(46 * var(--u));
+        height: calc(46 * var(--u));
+        z-index: 108;
+        padding: 0;
+        border: calc(2 * var(--u)) solid color-mix(in srgb, var(--ink) 62%, transparent);
+        border-radius: 50%;
+        background: color-mix(in srgb, var(--bg) 55%, transparent);
+        color: var(--ink);
+        cursor: pointer;
+        display: grid;
+        place-items: center;
+        transition: background 0.22s ease, color 0.22s ease, border-color 0.22s ease,
+          transform 0.18s ease;
+      }
+
+      .carousel-arrow svg {
+        width: calc(20 * var(--u));
+        height: calc(20 * var(--u));
+        fill: none;
+        stroke: currentColor;
+      }
+
+      .carousel-arrow:hover,
+      .carousel-arrow:focus-visible {
+        background: var(--ink);
+        color: var(--bg);
+        border-color: var(--ink);
+        outline: none;
+      }
+
+      .carousel-arrow:active {
+        transform: scale(0.94);
+      }
+
+      .carousel-prev {
+        left: calc(422 * var(--u));
+      }
+
+      .carousel-next {
+        left: calc(972 * var(--u));
+      }
+
+      body.portrait .carousel-arrow {
+        top: calc((var(--plate-y) - 19) * var(--u));
+        width: calc(38 * var(--u));
+        height: calc(38 * var(--u));
+      }
+
+      body.portrait .carousel-arrow svg {
+        width: calc(17 * var(--u));
+        height: calc(17 * var(--u));
+      }
+
+      body.portrait .carousel-prev {
+        left: calc(14 * var(--u));
+      }
+
+      body.portrait .carousel-next {
+        left: auto;
+        right: calc(14 * var(--u));
+      }
+
+      .vignette {
+        position: absolute;
+        inset: 0;
+        z-index: 10;
+        pointer-events: none;
+        background: radial-gradient(
+          ellipse 75% 70% at 50% 45%,
+          transparent 55%,
+          rgba(40, 15, 5, 0.22) 100%
+        );
+      }
+
+      .nav-btn {
+        position: absolute;
+        top: calc(26 * var(--u));
+        width: calc(60 * var(--u));
+        height: calc(60 * var(--u));
+        border: calc(1.5 * var(--u)) solid color-mix(in srgb, #fff 55%, transparent);
+        border-radius: calc(14 * var(--u));
+        background: transparent;
+        color: #fff;
+        z-index: 20;
+        display: grid;
+        place-items: center;
+        padding: 0;
+        cursor: pointer;
+        transition: background 0.25s ease;
+      }
+
+      .nav-btn svg {
+        width: calc(24 * var(--u));
+        height: calc(24 * var(--u));
+        fill: none;
+        stroke: currentColor;
+      }
+
+      .nav-btn:hover,
+      .nav-btn:focus-visible {
+        background: rgba(255, 255, 255, 0.14);
+        outline: none;
+      }
+
+      .nav-menu {
+        left: calc(40 * var(--u));
+      }
+
+      .nav-cart {
+        right: calc(40 * var(--u));
+      }
+
+      .nav-kasir {
+        right: calc(112 * var(--u));
+        width: auto;
+        padding: 0 calc(18 * var(--u));
+        text-decoration: none;
+        font-family: "Archivo", system-ui, sans-serif;
+        font-weight: 600;
+        font-size: max(10px, calc(13 * var(--u)));
+        letter-spacing: 0.18em;
+        white-space: nowrap;
+      }
+
+      body.portrait .nav-btn {
+        top: calc(18 * var(--u));
+        width: calc(48 * var(--u));
+        height: calc(48 * var(--u));
+        border-radius: calc(12 * var(--u));
+      }
+
+      body.portrait .nav-btn svg {
+        width: calc(21 * var(--u));
+        height: calc(21 * var(--u));
+      }
+
+      body.portrait .nav-menu {
+        left: calc(18 * var(--u));
+      }
+
+      body.portrait .nav-cart {
+        right: calc(18 * var(--u));
+      }
+
+      body.portrait .nav-kasir {
+        right: calc(76 * var(--u));
+        width: auto;
+        padding: 0 calc(12 * var(--u));
+        font-size: max(10px, calc(11 * var(--u)));
+      }
+
+      /* Interactive drawer for Menu & Cart (hidden until triggered) */
+      .drawer-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 200;
+        background: rgba(24, 10, 4, 0.42);
+        backdrop-filter: blur(4px);
+        display: none;
+        align-items: stretch;
+        justify-content: flex-end;
+      }
+
+      .drawer-backdrop.open {
+        display: flex;
+      }
+
+      .drawer-backdrop.left {
+        justify-content: flex-start;
+      }
+
+      .drawer {
+        width: min(400px, 92vw);
+        background: #fffaf3;
+        color: #2c1406;
+        padding: 28px 24px;
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+        overflow-y: auto;
+        box-shadow: 0 20px 60px rgba(30, 12, 4, 0.25);
+      }
+
+      .drawer-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border-bottom: 1px solid rgba(74, 33, 8, 0.14);
+        padding-bottom: 14px;
+      }
+
+      .drawer-title {
+        margin: 0;
+        font-size: 14px;
+        font-weight: 700;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+      }
+
+      .drawer-close {
+        width: 36px;
+        height: 36px;
+        border: 1px solid rgba(74, 33, 8, 0.24);
+        border-radius: 8px;
+        background: transparent;
+        color: #2c1406;
+        font-size: 18px;
+        line-height: 1;
+        cursor: pointer;
+        display: grid;
+        place-items: center;
+      }
+
+      .drawer-close:hover {
+        background: rgba(74, 33, 8, 0.08);
+      }
+
+      .menu-list,
+      .cart-list {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        flex: 1;
+      }
+
+      .menu-item,
+      .cart-item {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 12px;
+        border: 1px solid rgba(74, 33, 8, 0.12);
+        border-radius: 10px;
+        background: #fff;
+      }
+
+      .menu-item {
+        cursor: pointer;
+        text-align: left;
+        width: 100%;
+        font-family: inherit;
+        color: inherit;
+        transition: border-color 0.18s ease, transform 0.18s ease;
+      }
+
+      .menu-item:hover {
+        border-color: rgba(74, 33, 8, 0.45);
+        transform: translateY(-1px);
+      }
+
+      .item-thumb {
+        width: 54px;
+        height: 54px;
+        object-fit: contain;
+        flex-shrink: 0;
+      }
+
+      .item-info {
+        flex: 1;
+        min-width: 0;
+      }
+
+      .item-name {
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        line-height: 1.3;
+      }
+
+      .item-price {
+        font-size: 12px;
+        font-weight: 600;
+        opacity: 0.72;
+        margin-top: 3px;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .qty-ctrl {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .qty-btn {
+        width: 28px;
+        height: 28px;
+        border: 1px solid rgba(74, 33, 8, 0.24);
+        border-radius: 6px;
+        background: transparent;
+        color: #2c1406;
+        font-weight: 700;
+        cursor: pointer;
+        display: grid;
+        place-items: center;
+      }
+
+      .qty-val {
+        min-width: 18px;
+        text-align: center;
+        font-size: 13px;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .drawer-foot {
+        border-top: 1px solid rgba(74, 33, 8, 0.14);
+        padding-top: 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .customer-field {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      .customer-label {
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: #4a2108;
+      }
+
+      .customer-input {
+        width: 100%;
+        height: 44px;
+        padding: 0 12px;
+        border: 1.5px solid rgba(74, 33, 8, 0.26);
+        border-radius: 8px;
+        background: #fff;
+        color: #2c1406;
+        font-family: inherit;
+        font-size: 14px;
+        font-weight: 600;
+        transition: border-color 0.2s ease;
+      }
+
+      .customer-input::placeholder {
+        color: rgba(74, 33, 8, 0.42);
+        font-weight: 500;
+      }
+
+      .customer-input:focus {
+        outline: none;
+        border-color: #4a2108;
+      }
+
+      .order-error {
+        margin: 0;
+        font-size: 12px;
+        font-weight: 600;
+        color: #a61b1b;
+        display: none;
+      }
+
+      .order-error.visible {
+        display: block;
+      }
+
+      .total-row {
+        display: flex;
+        justify-content: space-between;
+        font-size: 14px;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .checkout-btn {
+        height: 46px;
+        border: 0;
+        border-radius: 8px;
+        background: #4a2108;
+        color: #fffaf3;
+        font-family: inherit;
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        cursor: pointer;
+      }
+
+      .checkout-btn:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
+
+      .cart-empty,
+      .order-done {
+        padding: 28px 12px;
+        text-align: center;
+        font-size: 13px;
+        line-height: 1.6;
+        opacity: 0.85;
+      }
+
+      .kasir-drawer-link {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        height: 44px;
+        border: 1.5px solid #4a2108;
+        border-radius: 8px;
+        color: #4a2108;
+        text-decoration: none;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        transition: background 0.2s ease, color 0.2s ease;
+      }
+
+      .kasir-drawer-link:hover {
+        background: #4a2108;
+        color: #fffaf3;
+      }
+
+      .order-done-link {
+        display: inline-block;
+        margin-top: 12px;
+        color: #4a2108;
+        font-weight: 700;
+        text-underline-offset: 3px;
+      }
+
+      .credit {
+        position: absolute;
+        left: 50%;
+        bottom: calc(16 * var(--u));
+        transform: translateX(-50%);
+        z-index: 12;
+        margin: 0;
+        font-family: "Archivo", system-ui, sans-serif;
+        font-weight: 600;
+        font-size: max(9px, calc(11 * var(--u)));
+        line-height: 1;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        color: var(--ink);
+        opacity: 0.72;
+        white-space: nowrap;
+        pointer-events: none;
+        user-select: none;
+      }
+
+      body.portrait .credit {
+        bottom: calc(12 * var(--u));
+        font-size: max(9px, calc(10 * var(--u)));
+        letter-spacing: 0.16em;
+      }
+
+      .drawer-credit {
+        text-align: center;
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: rgba(74, 33, 8, 0.65);
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .hero {
+          transition: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="hero" id="hero" aria-label="Geprek FTR">
+      <div class="waves"></div>
+      <div class="stage" id="stage">
+        <div class="ring-shadow" id="ringShadow"></div>
+        <div class="ring" id="ring"></div>
+        <h1 class="title" id="title">GEPREK FTR</h1>
+        <div class="eyebrow">SAMBAL ULEK</div>
+        <p class="flavour" id="flavour">AYAM GEPREK /<br />SAMBAL BAWANG</p>
+        <div class="cta-row">
+          <button class="buy" id="buyBtn" type="button">PESAN</button>
+          <button
+            class="play-btn"
+            id="playBtn"
+            type="button"
+            aria-label="Putar animasi menu"
+            aria-pressed="false"
+            title="Putar / Jeda animasi"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true" id="playIcon">
+              <path d="M8 5.5v13l10.5-6.5L8 5.5z" />
+            </svg>
+          </button>
+        </div>
+        <button
+          class="carousel-arrow carousel-prev"
+          id="prevBtn"
+          type="button"
+          aria-label="Menu sebelumnya"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <polyline
+              points="14.5 6.5 8.5 12 14.5 17.5"
+              stroke-width="2.1"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </button>
+        <button
+          class="carousel-arrow carousel-next"
+          id="nextBtn"
+          type="button"
+          aria-label="Menu berikutnya"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <polyline
+              points="9.5 6.5 15.5 12 9.5 17.5"
+              stroke-width="2.1"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </button>
+      </div>
+      <div class="vignette"></div>
+      <p class="credit">GEPREK FTR &middot; NIM 43050250011</p>
+      <button class="nav-btn nav-menu" id="menuBtn" type="button" aria-label="Buka menu">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path
+            d="M4 7h16M4 12h16M4 17h16"
+            stroke-width="1.8"
+            stroke-linecap="round"
+          />
+        </svg>
+      </button>
+      <a class="nav-btn nav-kasir" href="/kasir.html" aria-label="Halaman Kasir">KASIR</a>
+      <button class="nav-btn nav-cart" id="cartBtn" type="button" aria-label="Keranjang">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path
+            d="M3 4h2.2l2.1 10.2a1.6 1.6 0 0 0 1.6 1.3h7.9a1.6 1.6 0 0 0 1.6-1.2L20 8H6.2"
+            stroke-width="1.7"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+          <circle cx="9.5" cy="19.5" r="1.3" stroke-width="1.7" />
+          <circle cx="17" cy="19.5" r="1.3" stroke-width="1.7" />
+        </svg>
+      </button>
+    </main>
+
+    <div class="drawer-backdrop left" id="menuDrawerBackdrop" aria-hidden="true">
+      <aside class="drawer" role="dialog" aria-modal="true" aria-label="Daftar Menu Geprek FTR">
+        <div class="drawer-head">
+          <h2 class="drawer-title">Menu Geprek FTR</h2>
+          <button class="drawer-close" id="closeMenuBtn" type="button" aria-label="Tutup menu">
+            &times;
+          </button>
+        </div>
+        <div class="menu-list" id="menuList"></div>
+        <div class="drawer-foot">
+          <a class="kasir-drawer-link" href="/kasir.html">Halaman Kasir &rarr;</a>
+          <div class="drawer-credit">Geprek FTR &middot; NIM 43050250011</div>
+        </div>
+      </aside>
+    </div>
+
+    <div class="drawer-backdrop" id="cartDrawerBackdrop" aria-hidden="true">
+      <aside class="drawer" role="dialog" aria-modal="true" aria-label="Keranjang Pesanan">
+        <div class="drawer-head">
+          <h2 class="drawer-title">Keranjang</h2>
+          <button class="drawer-close" id="closeCartBtn" type="button" aria-label="Tutup keranjang">
+            &times;
+          </button>
+        </div>
+        <div class="cart-list" id="cartList"></div>
+        <div class="drawer-foot">
+          <div class="customer-field">
+            <label class="customer-label" for="customerNameInput">Nama Pemesan</label>
+            <input
+              class="customer-input"
+              id="customerNameInput"
+              type="text"
+              autocomplete="name"
+              placeholder="Contoh: Raka Pratama"
+            />
+            <p class="order-error" id="orderError" role="alert">
+              Mohon isi nama pemesan terlebih dahulu.
+            </p>
+          </div>
+          <div class="total-row">
+            <span>Total</span>
+            <span id="cartTotal">Rp0</span>
+          </div>
+          <button class="checkout-btn" id="checkoutBtn" type="button">Bayar di Kasir</button>
+        </div>
+      </aside>
+    </div>
+
+    <script type="module">
+      import { submitPesanan } from '/src/firebase.ts';
+      (() => {
+        const URL_PLATE_1 = '/src/assets/images/plate_1.png';
+        const URL_PLATE_2 = '/src/assets/images/plate_2.png';
+        const URL_PLATE_3 = '/src/assets/images/plate_3.png';
+        const URL_PLATE_4 = '/src/assets/images/plate_4.png';
+        const URL_PLATE_5 = '/src/assets/images/plate_5.png';
+        const URL_PROPS_SHEET = '/src/assets/images/props_sheet.png';
+        const URL_RING = '/src/assets/images/ring.png';
+
+        const PLATE_FILL = 0.985;
+        const RING_CX = 507.5;
+        const RING_CY = 502.5;
+        const RING_RO = 462.5;
+        const RING_RI = 354;
+        const BAND = (RING_RO + RING_RI) / 2 / RING_RO;
+        const SHEET_W = 1024;
+        const SHEET_H = 688;
+
+        const FLAVOURS = [
+          {
+            name: 'AYAM GEPREK /<br>SAMBAL BAWANG',
+            label: 'Ayam Geprek Sambal Bawang',
+            price: 24000,
+            bg: '#F6C07A',
+            ink: '#4A2108',
+            plate: URL_PLATE_1,
+          },
+          {
+            name: 'AYAM PENYET /<br>TERASI',
+            label: 'Ayam Penyet Terasi',
+            price: 25000,
+            bg: '#EFE08A',
+            ink: '#4A3A0A',
+            plate: URL_PLATE_2,
+          },
+          {
+            name: 'LELE PENYET /<br>SAMBAL IJO',
+            label: 'Lele Penyet Sambal Ijo',
+            price: 22000,
+            bg: '#A9CFA0',
+            ink: '#1F3A22',
+            plate: URL_PLATE_3,
+          },
+          {
+            name: 'BEBEK PENYET /<br>SAMBAL MATAH',
+            label: 'Bebek Penyet Sambal Matah',
+            price: 34000,
+            bg: '#D8A48F',
+            ink: '#3B1F18',
+            plate: URL_PLATE_4,
+          },
+          {
+            name: 'GEPREK KEJU /<br>LEVEL 5',
+            label: 'Geprek Keju Level 5',
+            price: 29000,
+            bg: '#E88A7A',
+            ink: '#3D1210',
+            plate: URL_PLATE_5,
+          },
+        ];
+
+        const PROP_BOXES = {
+          cobek: [45, 57, 318, 307],
+          cabai: [418, 169, 212, 118],
+          lalap: [688, 120, 275, 202],
+          sendok: [149, 398, 270, 216],
+          garpu: [615, 399, 279, 221],
+        };
+
+        const heroEl = document.getElementById('hero');
+        const stageEl = document.getElementById('stage');
+        const ringEl = document.getElementById('ring');
+        const ringShadowEl = document.getElementById('ringShadow');
+        const titleEl = document.getElementById('title');
+        const flavourEl = document.getElementById('flavour');
+        const buyBtn = document.getElementById('buyBtn');
+        const playBtn = document.getElementById('playBtn');
+        const playIcon = document.getElementById('playIcon');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const menuBtn = document.getElementById('menuBtn');
+        const cartBtn = document.getElementById('cartBtn');
+        const menuBackdrop = document.getElementById('menuDrawerBackdrop');
+        const cartBackdrop = document.getElementById('cartDrawerBackdrop');
+        const closeMenuBtn = document.getElementById('closeMenuBtn');
+        const closeCartBtn = document.getElementById('closeCartBtn');
+        const menuListEl = document.getElementById('menuList');
+        const cartListEl = document.getElementById('cartList');
+        const cartTotalEl = document.getElementById('cartTotal');
+        const checkoutBtn = document.getElementById('checkoutBtn');
+        const customerNameInput = document.getElementById('customerNameInput');
+        const orderErrorEl = document.getElementById('orderError');
+
+        const plateEls = [];
+        const plateShadowEls = [];
+        const propEls = {};
+
+        const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const HOLD = reducedMotion ? 3000 : 1400;
+        const TURN = reducedMotion ? 1 : 500;
+
+        let step = 0;
+        let phaseStart = 0;
+        let lastFrameTime = 0;
+        let currentP = 0;
+        let displayedFlavourIndex = 0;
+        let layoutMetrics = null;
+        let isPlaying = false;
+        let tween = null; // { from, to, start, duration }
+        let rafId = null;
+        let orderPlacedName = '';
+        const cart = new Map();
+
+        function mod5(n) {
+          return ((n % 5) + 5) % 5;
+        }
+
+        function hexToRgb(hex) {
+          const v = parseInt(hex.slice(1), 16);
+          return [(v >> 16) & 255, (v >> 8) & 255, v & 255];
+        }
+
+        const FLAVOUR_RGB = FLAVOURS.map((f) => ({
+          bg: hexToRgb(f.bg),
+          ink: hexToRgb(f.ink),
+        }));
+
+        function lerpColor(c1, c2, t) {
+          const r = Math.round(c1[0] + (c2[0] - c1[0]) * t);
+          const g = Math.round(c1[1] + (c2[1] - c1[1]) * t);
+          const b = Math.round(c1[2] + (c2[2] - c1[2]) * t);
+          return `rgb(${r}, ${g}, ${b})`;
+        }
+
+        function easeInOut(x) {
+          if (x <= 0) return 0;
+          if (x >= 1) return 1;
+          const x1 = 0.42,
+            y1 = 0,
+            x2 = 0.58,
+            y2 = 1;
+          const cx = 3 * x1;
+          const bx = 3 * (x2 - x1) - cx;
+          const ax = 1 - cx - bx;
+          const cy = 3 * y1;
+          const by = 3 * (y2 - y1) - cy;
+          const ay = 1 - cy - by;
+
+          let t = x;
+          for (let i = 0; i < 6; i++) {
+            const xEst = ((ax * t + bx) * t + cx) * t - x;
+            const dx = (3 * ax * t + 2 * bx) * t + cx;
+            if (Math.abs(xEst) < 1e-6 || Math.abs(dx) < 1e-6) break;
+            t -= xEst / dx;
+          }
+          t = Math.max(0, Math.min(1, t));
+          return ((ay * t + by) * t + cy) * t;
+        }
+
+        function loadImage(src) {
+          return new Promise((resolve, reject) => {
+            const img = new Image();
+            img.crossOrigin = 'anonymous';
+            img.onload = () => resolve(img);
+            img.onerror = () => reject(new Error('Failed to load ' + src));
+            img.src = src;
+          });
+        }
+
+        function buildScene() {
+          const eyebrowEl = stageEl.querySelector('.eyebrow');
+
+          for (let i = 0; i < FLAVOURS.length; i++) {
+            const shadow = document.createElement('div');
+            shadow.className = 'plate-shadow';
+            stageEl.insertBefore(shadow, eyebrowEl);
+            plateShadowEls.push(shadow);
+
+            const img = document.createElement('img');
+            img.className = 'plate';
+            img.src = FLAVOURS[i].plate;
+            img.alt = FLAVOURS[i].label;
+            img.setAttribute('role', 'button');
+            img.setAttribute('tabindex', '0');
+            img.setAttribute('aria-label', `Putar ke menu ${FLAVOURS[i].label}`);
+            img.crossOrigin = 'anonymous';
+            img.decoding = 'async';
+            img.addEventListener('click', () => rotateToPlate(i));
+            img.addEventListener('keydown', (ev) => {
+              if (ev.key === 'Enter' || ev.key === ' ') {
+                ev.preventDefault();
+                rotateToPlate(i);
+              }
+            });
+            stageEl.insertBefore(img, eyebrowEl);
+            plateEls.push(img);
+          }
+
+          for (const key of Object.keys(PROP_BOXES)) {
+            const prop = document.createElement('div');
+            prop.className = 'prop';
+            prop.style.backgroundImage = `url("${URL_PROPS_SHEET}")`;
+            stageEl.insertBefore(prop, eyebrowEl);
+            propEls[key] = prop;
+          }
+        }
+
+        function computeLayout() {
+          const W = window.innerWidth;
+          const H = window.innerHeight;
+          const portrait = W / H < 0.9;
+          document.body.classList.toggle('portrait', portrait);
+
+          let u, stageW, stageH, R, big, small, plateY, copyTop, titleTop;
+
+          if (!portrait) {
+            u = H < 560 ? Math.min(W / 1440, H / 770) : Math.min(W / 1440, H / 900);
+            stageW = 1440;
+            stageH = 900;
+            R = 430;
+            big = 470;
+            small = 292;
+            plateY = 418;
+          } else {
+            u = Math.min(W / 390, H / 760);
+            stageW = 390;
+            stageH = H / u;
+            R = 222;
+            big = 262;
+            small = 158;
+
+            const stackH = big + 22 + 138 + 20 + 50;
+            const top = 82;
+            const avail = stageH - 70 - top;
+            plateY = top + Math.max(0, (avail - stackH) * 0.45) + big / 2;
+            copyTop = plateY + big / 2 + 22;
+            titleTop = copyTop + 158;
+
+            document.documentElement.style.setProperty('--hs', stageH.toFixed(4));
+            document.documentElement.style.setProperty('--plate-y', plateY.toFixed(2));
+            document.documentElement.style.setProperty('--copy-top', copyTop.toFixed(2));
+            document.documentElement.style.setProperty('--title-top', titleTop.toFixed(2));
+          }
+
+          document.documentElement.style.setProperty('--u', `${u}px`);
+
+          const cx = stageW / 2;
+          const cy = plateY - R;
+          const D = (2 * R) / BAND;
+          const k = D / (2 * RING_RO);
+          const ri = (D / 2) * (RING_RI / RING_RO) * u;
+          const ro = (D / 2) * u;
+
+          const ringPx = D * u;
+          ringEl.style.width = `${ringPx}px`;
+          ringEl.style.height = `${ringPx}px`;
+          ringEl.style.backgroundImage = `url("${URL_RING}")`;
+          ringEl.style.backgroundSize = `${1024 * k * u}px ${1024 * k * u}px`;
+          ringEl.style.backgroundPosition = `${(D / 2 - RING_CX * k) * u}px ${(D / 2 - RING_CY * k) * u}px`;
+          const maskStr = `radial-gradient(circle closest-side, transparent ${(ri - 1).toFixed(2)}px, #000 ${(ri + 0.5).toFixed(2)}px, #000 ${(ro - 1.5).toFixed(2)}px, transparent ${ro.toFixed(2)}px)`;
+          ringEl.style.maskImage = maskStr;
+          ringEl.style.webkitMaskImage = maskStr;
+
+          const shPad = 16;
+          const ringShadowD = D + shPad * 2;
+          ringShadowEl.style.width = `${ringShadowD * u}px`;
+          ringShadowEl.style.height = `${ringShadowD * u}px`;
+          ringShadowEl.style.background = `radial-gradient(circle closest-side, transparent ${(ri - 10 * u).toFixed(2)}px, rgba(45,20,8,.16) ${(ri + 6 * u).toFixed(2)}px, rgba(45,20,8,.16) ${(ro - 4 * u).toFixed(2)}px, transparent ${(ro + 14 * u).toFixed(2)}px)`;
+          ringShadowEl.style.transform = `translate3d(${(cx - ringShadowD / 2) * u}px, ${(cy - ringShadowD / 2 + 10) * u}px, 0)`;
+
+          const plateSize = big / PLATE_FILL;
+          const shadowSize = 1.12 * big;
+          for (let i = 0; i < FLAVOURS.length; i++) {
+            plateEls[i].style.width = `${plateSize * u}px`;
+            plateEls[i].style.height = `${plateSize * u}px`;
+            plateShadowEls[i].style.width = `${shadowSize * u}px`;
+            plateShadowEls[i].style.height = `${shadowSize * u}px`;
+          }
+
+          const c = plateY;
+          const t = portrait ? Math.max(titleTop, stageH - 170) : 0;
+          const propLayout = !portrait
+            ? {
+                cobek: [-34, 168, 190, -14],
+                cabai: [34, 340, 118, 0],
+                lalap: [1238, 360, 168, 0],
+                sendok: [86, 760, 210, 0],
+                garpu: [1146, 760, 210, 0],
+              }
+            : {
+                cobek: [-50, c + 150, 104, -14],
+                cabai: [-26, c + 250, 70, 0],
+                lalap: [312, c + 170, 96, 0],
+                sendok: [-44, t + 62, 150, 0],
+                garpu: [284, t + 62, 150, 0],
+              };
+
+          for (const [key, [px, py, pw, rot]] of Object.entries(propLayout)) {
+            const [bx, by, bw, bh] = PROP_BOXES[key];
+            const s = pw / bw;
+            const el = propEls[key];
+            el.style.width = `${pw * u}px`;
+            el.style.height = `${bh * s * u}px`;
+            el.style.backgroundSize = `${SHEET_W * s * u}px ${SHEET_H * s * u}px`;
+            el.style.backgroundPosition = `${-bx * s * u}px ${-by * s * u}px`;
+            el.style.transform = `translate3d(${px * u}px, ${py * u}px, 0) rotate(${rot}deg)`;
+          }
+
+          const targetTitleW = (portrait ? 350 : 1062) * u;
+          titleEl.style.fontSize = '100px';
+          const measuredW = titleEl.getBoundingClientRect().width;
+          if (measuredW > 0) {
+            titleEl.style.fontSize = `${(100 * targetTitleW) / measuredW}px`;
+          }
+
+          layoutMetrics = { u, cx, cy, R, big, small, D, plateSize, shadowSize };
+          renderFrame(currentP);
+        }
+
+        function renderFrame(p) {
+          if (!layoutMetrics) return;
+          const { u, cx, cy, R, big, small, D, plateSize, shadowSize } = layoutMetrics;
+
+          const floorP = Math.floor(p);
+          const baseIdx = mod5(floorP);
+          const nextIdx = mod5(floorP + 1);
+          const t = p - floorP;
+
+          const bgColor = lerpColor(FLAVOUR_RGB[baseIdx].bg, FLAVOUR_RGB[nextIdx].bg, t);
+          const inkColor = lerpColor(FLAVOUR_RGB[baseIdx].ink, FLAVOUR_RGB[nextIdx].ink, t);
+          document.body.style.background = bgColor;
+          document.documentElement.style.setProperty('--bg', bgColor);
+          document.documentElement.style.setProperty('--ink', inkColor);
+
+          if (t < 0.5) {
+            if (displayedFlavourIndex !== baseIdx) {
+              flavourEl.innerHTML = FLAVOURS[baseIdx].name;
+              displayedFlavourIndex = baseIdx;
+            }
+            flavourEl.style.opacity = `${1 - 2 * t}`;
+            flavourEl.style.transform = `translate3d(0, ${-2 * t * 8 * u}px, 0)`;
+          } else {
+            if (displayedFlavourIndex !== nextIdx) {
+              flavourEl.innerHTML = FLAVOURS[nextIdx].name;
+              displayedFlavourIndex = nextIdx;
+            }
+            flavourEl.style.opacity = `${1 - 2 * (1 - t)}`;
+            flavourEl.style.transform = `translate3d(0, ${2 * (1 - t) * 8 * u}px, 0)`;
+          }
+
+          ringEl.style.transform = `translate3d(${(cx - D / 2) * u}px, ${(cy - D / 2) * u}px, 0) rotate(${p * 72}deg)`;
+
+          for (let i = 0; i < 5; i++) {
+            let diff = mod5(i - p);
+            if (diff >= 2.5) diff -= 5;
+
+            const angle = ((90 - diff * 72) * Math.PI) / 180;
+            const x = cx + R * Math.cos(angle);
+            const y = cy + R * Math.sin(angle);
+            const ad = Math.abs(diff);
+            const scale =
+              ad <= 1 ? 1 + (small / big - 1) * ad : small / big - (ad - 1) * 0.08;
+            const rotation = (p - i) * 72;
+            const z = 4 + Math.round(100 - ad * 20);
+
+            const plate = plateEls[i];
+            plate.style.zIndex = `${z}`;
+            plate.style.transform = `translate3d(${(x - plateSize / 2) * u}px, ${(y - plateSize / 2) * u}px, 0) scale(${scale}) rotate(${rotation}deg)`;
+
+            const shadow = plateShadowEls[i];
+            shadow.style.zIndex = `${z - 1}`;
+            shadow.style.transform = `translate3d(${(x - shadowSize / 2) * u}px, ${(y - shadowSize / 2 + 0.05 * big * scale) * u}px, 0) scale(${scale})`;
+          }
+        }
+
+        function ensureLoop() {
+          if (rafId === null) {
+            lastFrameTime = performance.now();
+            rafId = requestAnimationFrame(tick);
+          }
+        }
+
+        function startTween(targetP, durationMs) {
+          tween = {
+            from: currentP,
+            to: targetP,
+            start: performance.now(),
+            duration: durationMs,
+          };
+          ensureLoop();
+        }
+
+        function rotateStep(delta) {
+          const anchor = tween ? Math.round(tween.to) : Math.round(currentP);
+          startTween(anchor + delta, TURN);
+        }
+
+        function rotateToPlate(targetIdx) {
+          const curMod = mod5(currentP);
+          let delta = targetIdx - curMod;
+          if (delta > 2.5) delta -= 5;
+          if (delta < -2.5) delta += 5;
+          if (Math.abs(delta) < 0.01) return;
+          const duration = Math.max(TURN, Math.round(Math.abs(delta) * TURN * 0.85));
+          startTween(currentP + delta, reducedMotion ? 1 : duration);
+        }
+
+        function updatePlayButtonUI() {
+          playBtn.setAttribute('aria-pressed', String(isPlaying));
+          playBtn.setAttribute(
+            'aria-label',
+            isPlaying ? 'Jeda animasi menu' : 'Putar animasi menu'
+          );
+          playIcon.innerHTML = isPlaying
+            ? '<rect x="6.5" y="5.5" width="4" height="13" rx="1" /><rect x="13.5" y="5.5" width="4" height="13" rx="1" />'
+            : '<path d="M8 5.5v13l10.5-6.5L8 5.5z" />';
+        }
+
+        function togglePlay() {
+          isPlaying = !isPlaying;
+          updatePlayButtonUI();
+          if (isPlaying) {
+            if (!tween) {
+              step = mod5(Math.round(currentP));
+              currentP = step;
+              phaseStart = performance.now() - HOLD; // Start rotating immediately when user clicks Play
+            }
+            ensureLoop();
+          }
+        }
+
+        function tick(now) {
+          rafId = null;
+
+          if (tween) {
+            const elapsed = now - tween.start;
+            const prog = Math.min(1, elapsed / tween.duration);
+            currentP = tween.from + (tween.to - tween.from) * easeInOut(prog);
+            renderFrame(currentP);
+
+            if (prog < 1) {
+              rafId = requestAnimationFrame(tick);
+            } else {
+              step = mod5(Math.round(tween.to));
+              currentP = step;
+              tween = null;
+              renderFrame(currentP);
+              if (isPlaying) {
+                phaseStart = now;
+                lastFrameTime = now;
+                rafId = requestAnimationFrame(tick);
+              }
+            }
+            return;
+          }
+
+          if (!isPlaying) return;
+
+          if (lastFrameTime && now - lastFrameTime > 250) {
+            phaseStart += now - lastFrameTime;
+          }
+          lastFrameTime = now;
+
+          const e = now - phaseStart;
+          if (e < HOLD) {
+            currentP = step;
+          } else if (e < HOLD + TURN) {
+            currentP = step + easeInOut((e - HOLD) / TURN);
+          } else {
+            step = (step + 1) % 5;
+            phaseStart += HOLD + TURN;
+            currentP = step;
+          }
+
+          renderFrame(currentP);
+          rafId = requestAnimationFrame(tick);
+        }
+
+        function formatRp(num) {
+          return 'Rp' + num.toLocaleString('id-ID');
+        }
+
+        function renderMenuList() {
+          menuListEl.innerHTML = '';
+          FLAVOURS.forEach((item, idx) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'menu-item';
+            btn.innerHTML = `
+              <img class="item-thumb" src="${item.plate}" alt="${item.label}" crossorigin="anonymous" />
+              <div class="item-info">
+                <div class="item-name">${item.label}</div>
+                <div class="item-price">${formatRp(item.price)}</div>
+              </div>
+            `;
+            btn.addEventListener('click', () => {
+              closeDrawers();
+              rotateToPlate(idx);
+            });
+            menuListEl.appendChild(btn);
+          });
+        }
+
+        function renderCart() {
+          cartListEl.innerHTML = '';
+          orderErrorEl.classList.remove('visible');
+
+          if (orderPlacedName) {
+            const doneDiv = document.createElement('div');
+            doneDiv.className = 'order-done';
+            const msg = document.createElement('div');
+            msg.textContent = `Pesanan atas nama ${orderPlacedName} terkirim ke kasir. Terima kasih!`;
+            const kasirLink = document.createElement('a');
+            kasirLink.className = 'order-done-link';
+            kasirLink.href = '/kasir.html';
+            kasirLink.textContent = 'Lihat Antrean di Halaman Kasir →';
+            doneDiv.append(msg, kasirLink);
+            cartListEl.appendChild(doneDiv);
+            cartTotalEl.textContent = 'Rp0';
+            checkoutBtn.disabled = true;
+            return;
+          }
+          if (cart.size === 0) {
+            cartListEl.innerHTML =
+              '<div class="cart-empty">Keranjang masih kosong. Tekan tombol PESAN pada hidangan favoritmu.</div>';
+            cartTotalEl.textContent = 'Rp0';
+            checkoutBtn.disabled = true;
+            return;
+          }
+          let total = 0;
+          for (const [idx, qty] of cart.entries()) {
+            const item = FLAVOURS[idx];
+            total += item.price * qty;
+            const row = document.createElement('div');
+            row.className = 'cart-item';
+            row.innerHTML = `
+              <img class="item-thumb" src="${item.plate}" alt="${item.label}" crossorigin="anonymous" />
+              <div class="item-info">
+                <div class="item-name">${item.label}</div>
+                <div class="item-price">${formatRp(item.price)}</div>
+              </div>
+              <div class="qty-ctrl">
+                <button class="qty-btn" type="button" data-act="dec" aria-label="Kurangi">-</button>
+                <span class="qty-val">${qty}</span>
+                <button class="qty-btn" type="button" data-act="inc" aria-label="Tambah">+</button>
+              </div>
+            `;
+            row.querySelector('[data-act="dec"]').addEventListener('click', () => {
+              if (qty <= 1) cart.delete(idx);
+              else cart.set(idx, qty - 1);
+              renderCart();
+            });
+            row.querySelector('[data-act="inc"]').addEventListener('click', () => {
+              cart.set(idx, qty + 1);
+              renderCart();
+            });
+            cartListEl.appendChild(row);
+          }
+          cartTotalEl.textContent = formatRp(total);
+          checkoutBtn.disabled = false;
+        }
+
+        function openDrawer(backdrop) {
+          closeDrawers();
+          backdrop.classList.add('open');
+          backdrop.setAttribute('aria-hidden', 'false');
+        }
+
+        function closeDrawers() {
+          menuBackdrop.classList.remove('open');
+          menuBackdrop.setAttribute('aria-hidden', 'true');
+          cartBackdrop.classList.remove('open');
+          cartBackdrop.setAttribute('aria-hidden', 'true');
+        }
+
+        prevBtn.addEventListener('click', () => rotateStep(-1));
+        nextBtn.addEventListener('click', () => rotateStep(1));
+        playBtn.addEventListener('click', togglePlay);
+
+        menuBtn.addEventListener('click', () => {
+          renderMenuList();
+          openDrawer(menuBackdrop);
+        });
+
+        cartBtn.addEventListener('click', () => {
+          renderCart();
+          openDrawer(cartBackdrop);
+        });
+
+        buyBtn.addEventListener('click', () => {
+          const activeIdx = mod5(Math.round(currentP));
+          orderPlacedName = '';
+          cart.set(activeIdx, (cart.get(activeIdx) || 0) + 1);
+          renderCart();
+          openDrawer(cartBackdrop);
+          if (!customerNameInput.value.trim()) {
+            setTimeout(() => customerNameInput.focus(), 60);
+          }
+        });
+
+        customerNameInput.addEventListener('input', () => {
+          if (customerNameInput.value.trim()) {
+            orderErrorEl.classList.remove('visible');
+          }
+        });
+
+        closeMenuBtn.addEventListener('click', closeDrawers);
+        closeCartBtn.addEventListener('click', closeDrawers);
+        menuBackdrop.addEventListener('click', (ev) => {
+          if (ev.target === menuBackdrop) closeDrawers();
+        });
+        cartBackdrop.addEventListener('click', (ev) => {
+          if (ev.target === cartBackdrop) closeDrawers();
+        });
+        window.addEventListener('keydown', (ev) => {
+          if (ev.key === 'Escape') closeDrawers();
+          if (
+            document.activeElement &&
+            (document.activeElement.tagName === 'INPUT' ||
+              document.activeElement.tagName === 'TEXTAREA')
+          ) {
+            return;
+          }
+          if (ev.key === 'ArrowLeft') rotateStep(-1);
+          if (ev.key === 'ArrowRight') rotateStep(1);
+        });
+        checkoutBtn.addEventListener('click', async () => {
+          if (cart.size === 0) return;
+          const customerName = customerNameInput.value.trim();
+          if (!customerName) {
+            orderErrorEl.textContent = 'Mohon isi nama pemesan terlebih dahulu.';
+            orderErrorEl.classList.add('visible');
+            customerNameInput.focus();
+            return;
+          }
+
+          const items = Array.from(cart.entries()).map(([idx, qty]) => {
+            const item = FLAVOURS[idx];
+            return {
+              menu: item.label,
+              jumlah: qty,
+              harga: item.price,
+              subtotal: item.price * qty,
+            };
+          });
+
+          checkoutBtn.disabled = true;
+          checkoutBtn.textContent = 'Mengirim...';
+          orderErrorEl.classList.remove('visible');
+
+          try {
+            await submitPesanan(customerName, items);
+            cart.clear();
+            orderPlacedName = customerName;
+            renderCart();
+          } catch (err) {
+            const msg = err instanceof Error ? err.message : String(err);
+            orderErrorEl.textContent = msg.includes('Quota exceeded')
+              ? 'Kuota harian Firestore tercapai, silakan coba lagi besok.'
+              : 'Gagal mengirim pesanan ke kasir. Periksa koneksi Anda.';
+            orderErrorEl.classList.add('visible');
+            checkoutBtn.disabled = false;
+          } finally {
+            checkoutBtn.textContent = 'Bayar di Kasir';
+          }
+        });
+
+        Promise.all([
+          ...FLAVOURS.map((f) => loadImage(f.plate)),
+          loadImage(URL_RING),
+          loadImage(URL_PROPS_SHEET),
+          document.fonts.ready,
+        ]).then(() => {
+          buildScene();
+          updatePlayButtonUI();
+          computeLayout();
+          window.addEventListener('resize', computeLayout);
+          heroEl.classList.add('ready');
+        });
+      })();
+    </script>
+  </body>
+</html>

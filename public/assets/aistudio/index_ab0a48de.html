@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pemesanan</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <!-- ======================= HERO / PEMBUKA ======================= -->
+    <header class="hero">
+      <div class="wrap hero-in">
+        <a class="tautan" href="kasir.html">Halaman Kasir</a>
+        <h1 id="namaUsaha">Kedai Kopi Senja</h1>
+        <p id="slogan">Pesan kopimu, langsung masuk ke kasir</p>
+        <div class="langkah">Tulis nama, pilih menu, lalu bayar di kasir</div>
+      </div>
+    </header>
+
+    <div class="wrap">
+      <!-- nama pemesan (diketik sekali di atas) -->
+      <div class="nama-bar">
+        <label for="nama">Nama kamu</label>
+        <input id="nama" placeholder="Tulis namamu dulu di sini" />
+      </div>
+
+      <div class="isi">
+        <!-- menu -->
+        <div>
+          <h2>Menu</h2>
+          <div class="menu" id="menu"></div>
+        </div>
+
+        <!-- keranjang -->
+        <div class="keranjang">
+          <h3>Keranjang</h3>
+          <div id="daftarK">
+            <p class="k-kosong">Belum ada menu dipilih.</p>
+          </div>
+          <div class="k-total">Total <b id="total">Rp0</b></div>
+          <button class="bayar" id="bayar" disabled>Bayar di Kasir</button>
+          <div class="sukses" id="sukses">
+            Pesanan terkirim ke kasir. Terima kasih!
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <footer id="footer">
+      Kedai Kopi Senja &middot; UAS Basis Data &middot; Nama (NIM)
+    </footer>
+
+    <script type="module">
+      /* ---- pengaturan dari config.js ---- */
+      import { NAMA_USAHA, SLOGAN, firebaseConfig, PRODUK } from "./config.js";
+
+      /* ---- Firebase ---- */
+      import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+      import {
+        getFirestore,
+        collection,
+        addDoc,
+        serverTimestamp,
+      } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+      const app = initializeApp(firebaseConfig);
+      const db = getFirestore(app);
+      const koleksi = collection(db, "pesanan");
+
+      /* ---- pasang teks ---- */
+      document.getElementById("namaUsaha").textContent = NAMA_USAHA;
+      document.getElementById("slogan").textContent = SLOGAN;
+      document.getElementById("footer").textContent =
+        NAMA_USAHA + " · UAS Basis Data · Nama (NIM)";
+      document.title = NAMA_USAHA;
+
+      const rupiah = (n) => "Rp" + n.toLocaleString("id-ID");
+
+      /* ---- tampilkan menu ---- */
+      const menuBox = document.getElementById("menu");
+      PRODUK.forEach((p, i) => {
+        const foto = p.gambar
+          ? `<img src="${p.gambar}" alt="${p.nama}">`
+          : p.emoji;
+        menuBox.innerHTML += `
+    <div class="produk">
+      <div class="foto">${foto}</div>
+      <div class="isi-p">
+        <h3>${p.nama}</h3>
+        <div class="harga">${rupiah(p.harga)}</div>
+        <button data-i="${i}">+ Pesan</button>
+      </div>
+    </div>`;
+      });
+
+      /* ---- keranjang ---- */
+      let keranjang = []; // isi: { i, jumlah }
+
+      menuBox.addEventListener("click", (e) => {
+        const b = e.target.closest("button[data-i]");
+        if (!b) return;
+        tambah(+b.dataset.i);
+      });
+
+      function tambah(i) {
+        const ada = keranjang.find((k) => k.i === i);
+        if (ada) ada.jumlah++;
+        else keranjang.push({ i, jumlah: 1 });
+        render();
+      }
+      function ubah(i, delta) {
+        const k = keranjang.find((x) => x.i === i);
+        if (!k) return;
+        k.jumlah += delta;
+        if (k.jumlah <= 0) keranjang = keranjang.filter((x) => x.i !== i);
+        render();
+      }
+
+      const daftarK = document.getElementById("daftarK");
+      const totalEl = document.getElementById("total");
+      const btnBayar = document.getElementById("bayar");
+
+      function render() {
+        if (keranjang.length === 0) {
+          daftarK.innerHTML = '<p class="k-kosong">Belum ada menu dipilih.</p>';
+          totalEl.textContent = "Rp0";
+          btnBayar.disabled = true;
+          return;
+        }
+        let total = 0;
+        daftarK.innerHTML = "";
+        keranjang.forEach((k) => {
+          const p = PRODUK[k.i];
+          const sub = p.harga * k.jumlah;
+          total += sub;
+          daftarK.innerHTML += `
+      <div class="k-item">
+        <div class="k-nama">${p.nama}<div class="k-sub">${rupiah(sub)}</div></div>
+        <div class="step">
+          <button data-kurang="${k.i}">-</button>
+          <span>${k.jumlah}</span>
+          <button data-tambah="${k.i}">+</button>
+        </div>
+      </div>`;
+        });
+        totalEl.textContent = rupiah(total);
+        btnBayar.disabled = false;
+      }
+
+      daftarK.addEventListener("click", (e) => {
+        const plus = e.target.closest("button[data-tambah]");
+        const minus = e.target.closest("button[data-kurang]");
+        if (plus) ubah(+plus.dataset.tambah, +1);
+        if (minus) ubah(+minus.dataset.kurang, -1);
+      });
+
+      /* ---- BAYAR -> simpan 1 pesanan ke Firebase ---- */
+      btnBayar.addEventListener("click", async () => {
+        const nama = document.getElementById("nama").value.trim();
+        if (!nama) {
+          alert("Tulis nama kamu dulu di atas ya");
+          return;
+        }
+        if (keranjang.length === 0) return;
+
+        const items = keranjang.map((k) => ({
+          menu: PRODUK[k.i].nama,
+          jumlah: k.jumlah,
+          harga: PRODUK[k.i].harga,
+          subtotal: PRODUK[k.i].harga * k.jumlah,
+        }));
+        const total = items.reduce((s, it) => s + it.subtotal, 0);
+
+        btnBayar.disabled = true;
+        await addDoc(koleksi, {
+          nama_pemesan: nama,
+          items: items,
+          total: total,
+          status: "baru",
+          waktu: serverTimestamp(),
+        });
+
+        keranjang = [];
+        render();
+        const ok = document.getElementById("sukses");
+        ok.style.display = "block";
+        setTimeout(() => (ok.style.display = "none"), 2600);
+      });
+    </script>
+  </body>
+</html>

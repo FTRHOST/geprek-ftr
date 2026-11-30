@@ -1,0 +1,79 @@
+{
+  "entities": {
+    "Pesanan": {
+      "title": "Pesanan",
+      "description": "Pesanan makanan pelanggan Geprek Lab yang masuk ke antrean kasir secara realtime.",
+      "type": "object",
+      "properties": {
+        "nama_pemesan": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Nama pemesan yang dicantumkan saat mengirim pesanan."
+        },
+        "items": {
+          "type": "array",
+          "description": "Daftar item menu (1 hingga 20 item) berisi menu, jumlah, harga, dan subtotal."
+        },
+        "total": {
+          "type": "number",
+          "description": "Total nominal pesanan dalam Rupiah."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["baru", "selesai"],
+          "description": "Status penanganan pesanan oleh kasir."
+        },
+        "waktu": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp saat pesanan dibuat."
+        },
+        "selesaiAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp saat kasir menandai pesanan selesai."
+        }
+      },
+      "required": ["nama_pemesan", "items", "total", "status", "waktu"]
+    },
+    "Admin": {
+      "title": "Admin",
+      "description": "Daftar pengguna berwenang yang bertindak sebagai kasir atau admin Geprek Lab.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 120,
+          "description": "Email Google akun kasir/admin."
+        },
+        "role": {
+          "type": "string",
+          "enum": ["kasir", "admin"],
+          "description": "Peran akses staf."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp pendaftaran kasir."
+        }
+      },
+      "required": ["email", "role", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/pesanan/{pesananId}": {
+      "schema": {
+        "$ref": "#/entities/Pesanan"
+      },
+      "description": "Koleksi pesanan pelanggan yang dikirim dari halaman pemesanan dan ditangani oleh kasir secara realtime."
+    },
+    "/admins/{userId}": {
+      "schema": {
+        "$ref": "#/entities/Admin"
+      },
+      "description": "Koleksi daftar staf kasir/admin yang berhak membaca dan menyelesaikan pesanan."
+    }
+  }
+}
