@@ -865,7 +865,7 @@
           />
         </svg>
       </button>
-      <a class="nav-btn nav-kasir" href="/kasir.html" aria-label="Halaman Kasir">KASIR</a>
+      <a class="nav-btn nav-kasir" href="/kasir" aria-label="Halaman Kasir">KASIR</a>
       <button class="nav-btn nav-cart" id="cartBtn" type="button" aria-label="Keranjang">
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path
@@ -890,7 +890,7 @@
         </div>
         <div class="menu-list" id="menuList"></div>
         <div class="drawer-foot">
-          <a class="kasir-drawer-link" href="/kasir.html">Halaman Kasir &rarr;</a>
+          <a class="kasir-drawer-link" href="/kasir">Halaman Kasir &rarr;</a>
           <div class="drawer-credit">Geprek FTR &middot; NIM 43050250011</div>
         </div>
       </aside>
@@ -1444,7 +1444,7 @@
             msg.textContent = `Pesanan atas nama ${orderPlacedName} terkirim ke kasir. Terima kasih!`;
             const kasirLink = document.createElement('a');
             kasirLink.className = 'order-done-link';
-            kasirLink.href = '/kasir.html';
+            kasirLink.href = '/kasir';
             kasirLink.textContent = 'Lihat Antrean di Halaman Kasir →';
             doneDiv.append(msg, kasirLink);
             cartListEl.appendChild(doneDiv);

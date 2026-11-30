@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Geprek FTR — Kasir</title>
+    <meta
+      name="description"
+      content="Halaman Kasir realtime Geprek FTR untuk memantau dan menyelesaikan pesanan masuk."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Archivo:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./kasir.css" />
+  </head>
+  <body>
+    <header class="hero">
+      <div class="waves"></div>
+      <div class="wrap hero-in">
+        <div class="topbar">
+          <a class="tautan" href="/">&larr; Halaman Pemesanan</a>
+        </div>
+        <div class="eyebrow">KASIR REALTIME</div>
+        <h1>GEPREK FTR</h1>
+        <p class="subtitle">Pesanan pelanggan dari meja pemesanan masuk otomatis secara langsung.</p>
+      </div>
+    </header>
+
+    <main class="content">
+      <div class="wrap">
+        <section id="kasirBoard">
+          <div class="board-head">
+            <h2 class="board-title">
+              Pesanan Masuk
+              <span class="badge-count" id="jml">0</span>
+            </h2>
+            <div class="filter-tabs" role="group" aria-label="Filter status pesanan">
+              <button class="filter-tab" type="button" data-filter="semua" aria-pressed="true">
+                Semua
+              </button>
+              <button class="filter-tab" type="button" data-filter="baru" aria-pressed="false">
+                Baru
+              </button>
+              <button class="filter-tab" type="button" data-filter="selesai" aria-pressed="false">
+                Selesai
+              </button>
+            </div>
+          </div>
+          <div id="daftar">
+            <p class="kosong">Memuat pesanan...</p>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <footer>Geprek FTR &middot; Kasir &middot; NIM 43050250011</footer>
+
+    <script type="module">
+      import { markPesananSelesai, subscribePesanan } from './config.js';
+
+      const box = document.getElementById('daftar');
+      const jml = document.getElementById('jml');
+      const filterBtns = document.querySelectorAll('.filter-tab');
+
+      let currentOrders = [];
+      let activeFilter = 'semua';
+
+      const rupiah = (n) => 'Rp' + (n || 0).toLocaleString('id-ID');
+
+      const jamFormat = (t) => {
+        if (!t || typeof t.toDate !== 'function') return 'Baru saja';
+        return t
+          .toDate()
+          .toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+      };
+
+      function renderOrders() {
+        const pendingCount = currentOrders.filter((o) => o.status !== 'selesai').length;
+        jml.textContent = String(pendingCount);
+
+        const filtered =
+          activeFilter === 'semua'
+            ? currentOrders
+            : currentOrders.filter((o) => o.status === activeFilter);
+
+        box.innerHTML = '';
+        if (filtered.length === 0) {
+          const empty = document.createElement('p');
+          empty.className = 'kosong';
+          empty.textContent =
+            activeFilter === 'semua'
+              ? 'Belum ada pesanan.'
+              : `Tidak ada pesanan dengan status "${activeFilter}".`;
+          box.appendChild(empty);
+          return;
+        }
+
+        const grid = document.createElement('div');
+        grid.className = 'orders-grid';
+
+        for (const order of filtered) {
+          const selesai = order.status === 'selesai';
+          const card = document.createElement('article');
+          card.className = `pesanan ${selesai ? 'selesai' : ''}`;
+
+          const atas = document.createElement('div');
+          atas.className = 'atas';
+
+          const meta = document.createElement('div');
+          const pemesan = document.createElement('div');
+          pemesan.className = 'pemesan';
+          pemesan.textContent = order.nama_pemesan || '-';
+
+          const waktu = document.createElement('div');
+          waktu.className = 'waktu';
+          waktu.textContent = `${jamFormat(order.waktu)}${selesai ? ' · selesai' : ''}`;
+
+          meta.append(pemesan, waktu);
+          atas.appendChild(meta);
+
+          if (!selesai) {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'btn-selesai';
+            btn.textContent = 'Selesai';
+            btn.addEventListener('click', async () => {
+              btn.disabled = true;
+              btn.textContent = 'Menyimpan...';
+              try {
+                await markPesananSelesai(order.id);
+              } catch (err) {
+                btn.disabled = false;
+                btn.textContent = 'Selesai';
+                console.error(err);
+              }
+            });
+            atas.appendChild(btn);
+          }
+
+          const ul = document.createElement('ul');
+          for (const it of order.items) {
+            const li = document.createElement('li');
+            const left = document.createElement('span');
+            left.textContent = it.menu || '-';
+            const qty = document.createElement('small');
+            qty.textContent = `x${it.jumlah || 1}`;
+            left.appendChild(qty);
+
+            const right = document.createElement('span');
+            right.textContent = rupiah(it.subtotal);
+
+            li.append(left, right);
+            ul.appendChild(li);
+          }
+
+          const totalRow = document.createElement('div');
+          totalRow.className = 'total-row';
+          const totalLabel = document.createElement('span');
+          totalLabel.textContent = 'Total';
+          const totalVal = document.createElement('b');
+          totalVal.textContent = rupiah(order.total);
+          totalRow.append(totalLabel, totalVal);
+
+          card.append(atas, ul, totalRow);
+          grid.appendChild(card);
+        }
+
+        box.appendChild(grid);
+      }
+
+      filterBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeFilter = btn.dataset.filter || 'semua';
+          filterBtns.forEach((b) =>
+            b.setAttribute('aria-pressed', String(b === btn))
+          );
+          renderOrders();
+        });
+      });
+
+      subscribePesanan(
+        (orders) => {
+          currentOrders = orders;
+          renderOrders();
+        },
+        (err) => {
+          box.innerHTML = '';
+          const msg = document.createElement('p');
+          msg.className = 'notice error';
+          msg.textContent = err.message.includes('Quota')
+            ? 'Kuota harian Firestore tercapai, silakan coba lagi besok.'
+            : 'Gagal memuat pesanan dari Firestore. Periksa koneksi atau aturan akses.';
+          box.appendChild(msg);
+        }
+      );
+    </script>
+  </body>
+</html>

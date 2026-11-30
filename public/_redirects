@@ -1,3 +1,0 @@
-# Route singkat ke halaman kasir (didukung Cloudflare Pages & Workers static assets)
-/kasir  /kasir.html  200
-/kasir/ /kasir.html  200

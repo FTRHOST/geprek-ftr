@@ -1,66 +1,74 @@
-# Geprek FTR
+# Geprek FTR — versi HTML murni
 
-Aplikasi pemesanan + halaman kasir (Firebase Firestore) yang dibangun dengan Vite.
-Hasil build adalah **static site** (`dist/`) sehingga bisa langsung di-host di
-Cloudflare Pages maupun Cloudflare Workers (static assets).
+Folder siap deploy ada di **`site/`**. Isinya:
 
-## Build & cek lokal
-
-```bash
-npm install
-npm run build       # hasilnya ada di folder dist/
-npm run preview     # cek hasil build secara lokal
+```
+site/
+├── index.html      # halaman pemesanan (desain & konten sama persis)
+├── kasir.html      # halaman kasir realtime
+├── style.css       # CSS index.html (disalin utuh dari <style>)
+├── kasir.css       # CSS kasir.html (disalin utuh dari <style>)
+├── config.js       # konfigurasi Firebase + fungsi Firestore/Auth
+└── assets/images/  # gambar menu, ring, props sheet
 ```
 
-> Butuh Node.js **20.19+** (disarankan 22.x, sesuai default Cloudflare Pages).
+Tidak ada TypeScript, JSX, bundler, atau `npm install` yang diperlukan untuk
+menjalankan/men-deploy folder ini. Firebase dimuat langsung dari CDN Google
+melalui `config.js`.
 
-## Deploy ke Cloudflare Pages (direkomendasikan)
+## Cek lokal
 
-### Opsi A — lewat dashboard Cloudflare (Git integration)
+```bash
+python3 -m http.server 8080 --directory site
+```
 
-1. Cloudflare Dashboard → **Workers & Pages** → **Create** → **Pages** → **Connect to Git**.
-2. Pilih repo ini, lalu set:
-   - **Build command:** `npm run build`
-   - **Build output directory:** `dist`
+Buka `http://localhost:8080/` dan `http://localhost:8080/kasir.html`.
+(Chttpd/python tidak mendukung route `/kasir` tanpa `.html`; Cloudflare Pages/
+Workers mendukungnya otomatis.)
+
+## Deploy ke Cloudflare Pages
+
+### Opsi A — dashboard (Git integration)
+
+1. **Workers & Pages** → **Create** → **Pages** → **Connect to Git**, pilih repo ini.
+2. Set:
+   - **Build command:** dikosongkan / `true` (tidak perlu build)
+   - **Build output directory:** `site`
    - **Root directory:** `/`
-3. Tambahkan environment variable build: `NODE_VERSION = 22`.
-4. Deploy. Alamat situs ada di `https://<nama-project>.pages.dev`
+3. Deploy. Alamatnya `https://<nama-project>.pages.dev`
    (mis. `https://geprek-ftr.pages.dev`), **bukan** `*.workers.dev`.
 
-### Opsi B — lewat CLI
+### Opsi B — CLI
 
 ```bash
 npx wrangler login
-npm run deploy      # build + wrangler pages deploy dist --project-name geprek-ftr
+npm run deploy      # wrangler pages deploy site --project-name geprek-ftr
 ```
 
-Jika project Pages belum ada, wrangler akan membuatnya. Untuk project dengan nama
-lain, ubah `--project-name` di script `deploy` pada `package.json`.
+## Deploy sebagai Cloudflare Worker
 
-## Deploy sebagai Cloudflare Worker (opsional)
-
-File `wrangler.jsonc` sudah berisi konfigurasi static assets (`./dist`):
+`wrangler.jsonc` sudah mengarah ke `./site`:
 
 ```bash
 npx wrangler login
 npm run deploy:worker
 ```
 
-URL-nya adalah `https://geprek-ftr.fathironmy3.workers.dev/`.
-Kalau halaman masih `not found` setelah deploy, berarti deploy Worker belum
-berhasil/jaraknya beda akun — cek dengan `npx wrangler deployments list`.
-Ingat: **Pages dan Workers adalah dua target berbeda**; deploy ke Pages tidak
-akan otomatis mengisi `*.workers.dev`, dan sebaliknya.
+URL-nya `https://geprek-ftr.fathironmy3.workers.dev/`.
+**Pages dan Workers adalah dua target berbeda**: deploy ke Pages tidak mengisi
+`*.workers.dev`, dan sebaliknya.
 
-## Hal yang perlu diperhatikan setelah deploy
+## Catatan penting
 
-- **Firebase Auth**: tambahkan domain Cloudflare (`*.pages.dev` / `*.workers.dev`
-  atau custom domain) ke *Authorized domains* di Firebase Console →
-  Authentication → Settings, kalau login Google dipakai.
-- **Firestore rules**: pastikan aturan di `firestore.rules` sudah di-deploy dan
-  mengizinkan baca/tulis koleksi `pesanan` sesuai kebutuhan.
-- Aset gambar di `src/assets/images/` disalin ke `dist/src/assets/` oleh plugin
-  di `vite.config.ts` karena halaman memakai URL absolut `/src/assets/...`.
-  Jangan hapus plugin `copy-unbundled-src-assets` saat mengubah build.
-- `/kasir` dialihkan ke `/kasir.html` lewat `public/_redirects` (berlaku di
-  Pages maupun Workers static assets).
+- `config.js` berisi `firebaseConfig` dan fungsi `submitPesanan`,
+  `subscribePesanan`, `markPesananSelesai`, dll. Jika project Firebase berganti,
+  cukup edit objek `firebaseConfig` di file itu.
+- Tambahkan domain Cloudflare (`*.pages.dev` / `*.workers.dev` / custom domain)
+  ke *Authorized domains* di Firebase Console → Authentication → Settings
+  agar login Google berfungsi.
+- Firestore rules tetap memakai `firestore.rules` di root repo.
+- Cloudflare otomatis menyajikan `kasir.html` di `/kasir`. **Jangan** tambahkan
+  aturan `_redirects` `/kasir → /kasir.html` (menyebabkan loop 307).
+- File Vite/TSX di root repo (`index.html`, `kasir.html`, `src/`, `vite.config.ts`)
+  adalah versi lama dan **tidak dipakai** oleh deployment; sengaja dibiarkan
+  agar tidak mengubah apa pun di luar folder `site/`.
