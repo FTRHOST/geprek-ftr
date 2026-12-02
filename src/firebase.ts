@@ -104,6 +104,8 @@ export interface PesananItem {
 export interface PesananDoc {
   id: string;
   nama_pemesan: string;
+  nomor_meja: string;
+  catatan: string;
   items: PesananItem[];
   total: number;
   status: 'baru' | 'selesai';
@@ -115,12 +117,19 @@ const pesananCol = collection(db, 'pesanan');
 
 export async function submitPesanan(
   namaPemesan: string,
-  rawItems: PesananItem[]
+  rawItems: PesananItem[],
+  nomorMeja = '',
+  catatan = ''
 ): Promise<string> {
   const cleanName = namaPemesan.trim().slice(0, 80);
   if (cleanName.length < 1) {
     throw new Error('Nama pemesan wajib diisi.');
   }
+  const cleanMeja = nomorMeja.trim().slice(0, 20);
+  if (cleanMeja.length < 1) {
+    throw new Error('Nomor meja wajib diisi.');
+  }
+  const cleanCatatan = catatan.trim().slice(0, 200);
   const items = rawItems.slice(0, 20).map((it) => {
     const jumlah = Math.max(1, Math.min(50, Math.round(it.jumlah)));
     const harga = Math.max(1000, Math.min(1000000, Math.round(it.harga)));
@@ -139,6 +148,8 @@ export async function submitPesanan(
   try {
     const docRef = await addDoc(pesananCol, {
       nama_pemesan: cleanName,
+      nomor_meja: cleanMeja,
+      catatan: cleanCatatan,
       items,
       total,
       status: 'baru',
@@ -157,6 +168,8 @@ function mapSnapshot(snap: QuerySnapshot<DocumentData>): PesananDoc[] {
     list.push({
       id: d.id,
       nama_pemesan: typeof data.nama_pemesan === 'string' ? data.nama_pemesan : '-',
+      nomor_meja: typeof data.nomor_meja === 'string' ? data.nomor_meja : '',
+      catatan: typeof data.catatan === 'string' ? data.catatan : '',
       items: Array.isArray(data.items) ? (data.items as PesananItem[]) : [],
       total: typeof data.total === 'number' ? data.total : 0,
       status: data.status === 'selesai' ? 'selesai' : 'baru',

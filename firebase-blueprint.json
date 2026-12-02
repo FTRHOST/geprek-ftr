@@ -2,7 +2,7 @@
   "entities": {
     "Pesanan": {
       "title": "Pesanan",
-      "description": "Pesanan makanan pelanggan Geprek Lab yang masuk ke antrean kasir secara realtime.",
+      "description": "Pesanan makanan pelanggan Geprek FTR yang masuk ke antrean kasir secara realtime.",
       "type": "object",
       "properties": {
         "nama_pemesan": {
@@ -10,6 +10,17 @@
           "minLength": 1,
           "maxLength": 80,
           "description": "Nama pemesan yang dicantumkan saat mengirim pesanan."
+        },
+        "nomor_meja": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20,
+          "description": "Nomor meja pelanggan saat memesan."
+        },
+        "catatan": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "Catatan tambahan opsional untuk pesanan (mis. level pedas atau permintaan khusus)."
         },
         "items": {
           "type": "array",
@@ -35,7 +46,7 @@
           "description": "Server timestamp saat kasir menandai pesanan selesai."
         }
       },
-      "required": ["nama_pemesan", "items", "total", "status", "waktu"]
+      "required": ["nama_pemesan", "nomor_meja", "items", "total", "status", "waktu"]
     },
     "Admin": {
       "title": "Admin",

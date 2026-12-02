@@ -642,6 +642,12 @@
         gap: 12px;
       }
 
+      .customer-row {
+        display: grid;
+        grid-template-columns: 1fr 108px;
+        gap: 10px;
+      }
+
       .customer-field {
         display: flex;
         flex-direction: column;
@@ -656,9 +662,9 @@
         color: #4a2108;
       }
 
-      .customer-input {
+      .customer-input,
+      .customer-textarea {
         width: 100%;
-        height: 44px;
         padding: 0 12px;
         border: 1.5px solid rgba(74, 33, 8, 0.26);
         border-radius: 8px;
@@ -670,12 +676,25 @@
         transition: border-color 0.2s ease;
       }
 
-      .customer-input::placeholder {
+      .customer-input {
+        height: 44px;
+      }
+
+      .customer-textarea {
+        min-height: 64px;
+        padding: 10px 12px;
+        line-height: 1.4;
+        resize: vertical;
+      }
+
+      .customer-input::placeholder,
+      .customer-textarea::placeholder {
         color: rgba(74, 33, 8, 0.42);
         font-weight: 500;
       }
 
-      .customer-input:focus {
+      .customer-input:focus,
+      .customer-textarea:focus {
         outline: none;
         border-color: #4a2108;
       }
@@ -906,19 +925,43 @@
         </div>
         <div class="cart-list" id="cartList"></div>
         <div class="drawer-foot">
-          <div class="customer-field">
-            <label class="customer-label" for="customerNameInput">Nama Pemesan</label>
-            <input
-              class="customer-input"
-              id="customerNameInput"
-              type="text"
-              autocomplete="name"
-              placeholder="Contoh: Raka Pratama"
-            />
-            <p class="order-error" id="orderError" role="alert">
-              Mohon isi nama pemesan terlebih dahulu.
-            </p>
+          <div class="customer-row">
+            <div class="customer-field">
+              <label class="customer-label" for="customerNameInput">Nama Pemesan</label>
+              <input
+                class="customer-input"
+                id="customerNameInput"
+                type="text"
+                maxlength="80"
+                autocomplete="name"
+                placeholder="Contoh: Raka"
+              />
+            </div>
+            <div class="customer-field">
+              <label class="customer-label" for="tableNumberInput">No. Meja</label>
+              <input
+                class="customer-input"
+                id="tableNumberInput"
+                type="text"
+                maxlength="20"
+                inputmode="text"
+                placeholder="Cth: 05"
+              />
+            </div>
           </div>
+          <div class="customer-field">
+            <label class="customer-label" for="orderNotesInput">Catatan (Opsional)</label>
+            <textarea
+              class="customer-textarea"
+              id="orderNotesInput"
+              rows="2"
+              maxlength="200"
+              placeholder="Contoh: Pedas level 3, sambal dipisah"
+            ></textarea>
+          </div>
+          <p class="order-error" id="orderError" role="alert">
+            Mohon isi nama pemesan dan nomor meja terlebih dahulu.
+          </p>
           <div class="total-row">
             <span>Total</span>
             <span id="cartTotal">Rp0</span>
@@ -1051,6 +1094,8 @@
         const cartTotalEl = document.getElementById('cartTotal');
         const checkoutBtn = document.getElementById('checkoutBtn');
         const customerNameInput = document.getElementById('customerNameInput');
+        const tableNumberInput = document.getElementById('tableNumberInput');
+        const orderNotesInput = document.getElementById('orderNotesInput');
         const orderErrorEl = document.getElementById('orderError');
 
         const plateEls = [];
@@ -1071,6 +1116,7 @@
         let tween = null; // { from, to, start, duration }
         let rafId = null;
         let orderPlacedName = '';
+        let orderPlacedMeja = '';
         const cart = new Map();
 
         function modCount(n) {
@@ -1473,7 +1519,8 @@
             const doneDiv = document.createElement('div');
             doneDiv.className = 'order-done';
             const msg = document.createElement('div');
-            msg.textContent = `Pesanan atas nama ${orderPlacedName} terkirim ke kasir. Terima kasih!`;
+            const mejaSuffix = orderPlacedMeja ? ` (Meja ${orderPlacedMeja})` : '';
+            msg.textContent = `Pesanan atas nama ${orderPlacedName}${mejaSuffix} terkirim ke kasir. Terima kasih!`;
             const kasirLink = document.createElement('a');
             kasirLink.className = 'order-done-link';
             kasirLink.href = '/kasir';
@@ -1554,16 +1601,25 @@
         buyBtn.addEventListener('click', () => {
           const activeIdx = modCount(Math.round(currentP));
           orderPlacedName = '';
+          orderPlacedMeja = '';
           cart.set(activeIdx, (cart.get(activeIdx) || 0) + 1);
           renderCart();
           openDrawer(cartBackdrop);
           if (!customerNameInput.value.trim()) {
             setTimeout(() => customerNameInput.focus(), 60);
+          } else if (!tableNumberInput.value.trim()) {
+            setTimeout(() => tableNumberInput.focus(), 60);
           }
         });
 
         customerNameInput.addEventListener('input', () => {
-          if (customerNameInput.value.trim()) {
+          if (customerNameInput.value.trim() && tableNumberInput.value.trim()) {
+            orderErrorEl.classList.remove('visible');
+          }
+        });
+
+        tableNumberInput.addEventListener('input', () => {
+          if (customerNameInput.value.trim() && tableNumberInput.value.trim()) {
             orderErrorEl.classList.remove('visible');
           }
         });
@@ -1597,6 +1653,14 @@
             customerNameInput.focus();
             return;
           }
+          const tableNumber = tableNumberInput.value.trim();
+          if (!tableNumber) {
+            orderErrorEl.textContent = 'Mohon isi nomor meja terlebih dahulu.';
+            orderErrorEl.classList.add('visible');
+            tableNumberInput.focus();
+            return;
+          }
+          const orderNotes = orderNotesInput.value.trim();
 
           const items = Array.from(cart.entries()).map(([idx, qty]) => {
             const item = FLAVOURS[idx];
@@ -1613,9 +1677,11 @@
           orderErrorEl.classList.remove('visible');
 
           try {
-            await submitPesanan(customerName, items);
+            await submitPesanan(customerName, items, tableNumber, orderNotes);
             cart.clear();
             orderPlacedName = customerName;
+            orderPlacedMeja = tableNumber;
+            orderNotesInput.value = '';
             renderCart();
           } catch (err) {
             const msg = err instanceof Error ? err.message : String(err);

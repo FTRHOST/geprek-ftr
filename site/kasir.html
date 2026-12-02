@@ -116,7 +116,11 @@
 
           const waktu = document.createElement('div');
           waktu.className = 'waktu';
-          waktu.textContent = `${jamFormat(order.waktu)}${selesai ? ' · selesai' : ''}`;
+          const parts = [];
+          if (order.nomor_meja) parts.push(`Meja ${order.nomor_meja}`);
+          parts.push(jamFormat(order.waktu));
+          if (selesai) parts.push('selesai');
+          waktu.textContent = parts.join(' · ');
 
           meta.append(pemesan, waktu);
           atas.appendChild(meta);
@@ -164,7 +168,17 @@
           totalVal.textContent = rupiah(order.total);
           totalRow.append(totalLabel, totalVal);
 
-          card.append(atas, ul, totalRow);
+          card.append(atas, ul);
+          if (order.catatan) {
+            const catatanBox = document.createElement('div');
+            catatanBox.className = 'catatan';
+            const catatanLabel = document.createElement('strong');
+            catatanLabel.textContent = 'Catatan:';
+            const catatanText = document.createTextNode(order.catatan);
+            catatanBox.append(catatanLabel, catatanText);
+            card.appendChild(catatanBox);
+          }
+          card.appendChild(totalRow);
           grid.appendChild(card);
         }
 

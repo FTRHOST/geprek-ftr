@@ -299,6 +299,26 @@
         margin-left: 4px;
       }
 
+      .catatan {
+        padding: 10px 12px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: rgba(74, 33, 8, 0.04);
+        font-size: 13px;
+        line-height: 1.45;
+        color: var(--ink);
+        word-break: break-word;
+      }
+
+      .catatan strong {
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--ink-soft);
+        margin-right: 6px;
+      }
+
       .total-row {
         display: flex;
         justify-content: space-between;
@@ -436,7 +456,11 @@
 
           const waktu = document.createElement('div');
           waktu.className = 'waktu';
-          waktu.textContent = `${jamFormat(order.waktu)}${selesai ? ' · selesai' : ''}`;
+          const parts = [];
+          if (order.nomor_meja) parts.push(`Meja ${order.nomor_meja}`);
+          parts.push(jamFormat(order.waktu));
+          if (selesai) parts.push('selesai');
+          waktu.textContent = parts.join(' · ');
 
           meta.append(pemesan, waktu);
           atas.appendChild(meta);
@@ -484,7 +508,17 @@
           totalVal.textContent = rupiah(order.total);
           totalRow.append(totalLabel, totalVal);
 
-          card.append(atas, ul, totalRow);
+          card.append(atas, ul);
+          if (order.catatan) {
+            const catatanBox = document.createElement('div');
+            catatanBox.className = 'catatan';
+            const catatanLabel = document.createElement('strong');
+            catatanLabel.textContent = 'Catatan:';
+            const catatanText = document.createTextNode(order.catatan);
+            catatanBox.append(catatanLabel, catatanText);
+            card.appendChild(catatanBox);
+          }
+          card.appendChild(totalRow);
           grid.appendChild(card);
         }
 

@@ -618,6 +618,12 @@
         gap: 12px;
       }
 
+      .customer-row {
+        display: grid;
+        grid-template-columns: 1fr 108px;
+        gap: 10px;
+      }
+
       .customer-field {
         display: flex;
         flex-direction: column;
@@ -632,9 +638,9 @@
         color: #4a2108;
       }
 
-      .customer-input {
+      .customer-input,
+      .customer-textarea {
         width: 100%;
-        height: 44px;
         padding: 0 12px;
         border: 1.5px solid rgba(74, 33, 8, 0.26);
         border-radius: 8px;
@@ -646,12 +652,25 @@
         transition: border-color 0.2s ease;
       }
 
-      .customer-input::placeholder {
+      .customer-input {
+        height: 44px;
+      }
+
+      .customer-textarea {
+        min-height: 64px;
+        padding: 10px 12px;
+        line-height: 1.4;
+        resize: vertical;
+      }
+
+      .customer-input::placeholder,
+      .customer-textarea::placeholder {
         color: rgba(74, 33, 8, 0.42);
         font-weight: 500;
       }
 
-      .customer-input:focus {
+      .customer-input:focus,
+      .customer-textarea:focus {
         outline: none;
         border-color: #4a2108;
       }

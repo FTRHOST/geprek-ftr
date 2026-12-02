@@ -28,12 +28,18 @@ service cloud.firestore {
         && item.subtotal is number && item.subtotal >= 1000 && item.subtotal <= 50000000;
     }
 
+    function isValidOptionalTableAndNotes(data) {
+      return (!('nomor_meja' in data) || (data.nomor_meja is string && data.nomor_meja.size() >= 1 && data.nomor_meja.size() <= 20))
+        && (!('catatan' in data) || (data.catatan is string && data.catatan.size() <= 200));
+    }
+
     function isValidPesanan(data) {
       return data.keys().hasAll(['nama_pemesan', 'items', 'total', 'status', 'waktu'])
-        && data.keys().hasOnly(['nama_pemesan', 'items', 'total', 'status', 'waktu', 'selesaiAt'])
+        && data.keys().hasOnly(['nama_pemesan', 'nomor_meja', 'catatan', 'items', 'total', 'status', 'waktu', 'selesaiAt'])
         && data.nama_pemesan is string
         && data.nama_pemesan.size() >= 1
         && data.nama_pemesan.size() <= 80
+        && isValidOptionalTableAndNotes(data)
         && data.items is list
         && data.items.size() >= 1
         && data.items.size() <= 20
@@ -51,7 +57,8 @@ service cloud.firestore {
 
       allow create: if isValidId(pesananId)
         && isValidPesanan(incoming())
-        && incoming().keys().hasOnly(['nama_pemesan', 'items', 'total', 'status', 'waktu'])
+        && incoming().keys().hasAll(['nama_pemesan', 'nomor_meja', 'catatan', 'items', 'total', 'status', 'waktu'])
+        && incoming().keys().hasOnly(['nama_pemesan', 'nomor_meja', 'catatan', 'items', 'total', 'status', 'waktu'])
         && incoming().status == 'baru'
         && incoming().waktu == request.time;
 

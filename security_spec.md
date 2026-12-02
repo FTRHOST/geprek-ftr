@@ -1,18 +1,20 @@
-# Security Specification — Geprek Lab Kasir & Pemesanan
+# Security Specification — Geprek FTR Kasir & Pemesanan
 
 ## 1. Data Invariants
 1. **Default-Deny Baseline**: Every path under `/databases/{database}/documents` is denied by default unless explicitly matched and authorized.
 2. **Order Creation Integrity (`pesanan`)**:
    - Every created order document must have an ID matching `^[a-zA-Z0-9_-]+$` (`<= 128` chars).
-   - Incoming create payloads must contain **only** `['nama_pemesan', 'items', 'total', 'status', 'waktu']` (no ghost/shadow fields).
+   - Incoming create payloads must contain **only** `['nama_pemesan', 'nomor_meja', 'catatan', 'items', 'total', 'status', 'waktu']` (no ghost/shadow fields).
    - `nama_pemesan` must be a non-empty string (`1..80` chars).
+   - `nomor_meja` must be a non-empty string (`1..20` chars).
+   - `catatan` must be a string (`0..200` chars).
    - `items` must be a bounded list (`1..20` entries) whose first element is a valid map (`menu` string `1..100`, `jumlah` int `1..50`, `harga` number `1000..1000000`, `subtotal` number `1000..50000000`).
    - `total` must be a positive number (`1000..50000000`).
    - `status` on create MUST equal `'baru'`.
    - `waktu` on create MUST equal `request.time` (server timestamp).
 3. **Direct Counter Reading & Terminal State Transitions (`pesanan`)**:
    - Kasir display reads (`get`, `list`) orders matching valid status (`'baru'` or `'selesai'`) directly without a login screen for open-counter operation.
-   - Updates are restricted to transitioning `status` from `'baru'` to `'selesai'` (`affectedKeys().hasOnly(['status', 'selesaiAt'])`), keeping `nama_pemesan`, `items`, `total`, and `waktu` immutable and locking terminal `'selesai'` orders against further mutation.
+   - Updates are restricted to transitioning `status` from `'baru'` to `'selesai'` (`affectedKeys().hasOnly(['status', 'selesaiAt'])`), keeping `nama_pemesan`, `nomor_meja`, `catatan`, `items`, `total`, and `waktu` immutable and locking terminal `'selesai'` orders against further mutation.
    - Deleting orders from client SDKs is prohibited.
 4. **Admin/Staff Isolation (`admins`)**:
    - Only the bootstrapped owner (`fathironmy4@gmail.com` with `email_verified == true`) can create/update/delete staff records in `/admins/{userId}`, preventing self-assigned privilege escalation.
